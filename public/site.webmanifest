@@ -1,6 +1,9 @@
 {
-    "name": "Chess Warmup",
+    "name": "Chess Warmup — Satranç Antrenmanı",
     "short_name": "Chess Warmup",
+    "description": "İnteraktif satranç tahtası vizyonu, koordinat, taktik ve açılış antrenman aracı.",
+    "start_url": "/",
+    "scope": "/",
     "icons": [
         {
             "src": "/android-chrome-192x192.png",
@@ -13,7 +16,8 @@
             "type": "image/png"
         }
     ],
-    "theme_color": "#ffffff",
-    "background_color": "#ffffff",
-    "display": "standalone"
+    "theme_color": "#00D2A8",
+    "background_color": "#070b0a",
+    "display": "standalone",
+    "categories": ["games", "education", "sports"]
 }

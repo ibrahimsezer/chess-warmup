@@ -1,63 +1,133 @@
 <!doctype html>
-<html lang="en">
+<html lang="tr" class="dark scroll-smooth">
 
 <head>
   <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="google-site-verification" content="DesJ4v0h_P4ETuIuwaPQ8CQrX8O1C5nee6qo1gWXq3c" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+  <meta name="theme-color" content="#070b0a" />
+  <meta name="author" content="İbrahim Sezer" />
+
+  <!-- Primary Meta Tags -->
+  <title>Chess Warmup — Ücretsiz Satranç Antrenmanı, Koordinat ve Taktik Isınma</title>
+  <meta name="description"
+    content="Satranç tahtası vizyonunu geliştir, koordinatları ezberle, tek hamlede mat bulmacaları çöz ve açılışları keşfet. Ücretsiz interaktif satranç antrenman aracı." />
+  <meta name="keywords"
+    content="satranç antrenmanı, chess warmup, satranç koordinat çalışması, körleme satranç, satranç açılışları, tek hamlede mat, satranç taşları, chess vision trainer, chess coordinates" />
+  <link rel="canonical" href="https://chesswarmup.netlify.app/" />
+
+  <!-- Icons & PWA -->
   <link rel="icon" type="image/png" href="/android-chrome-192x192.png" />
   <link rel="manifest" href="/site.webmanifest" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
-  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
 
-  <!-- Sayfa Başlığı ve Açıklaması -->
-  <title>Chess Warmup - Satranç Antrenmanı</title>
-  <meta name="description"
-    content="Satranç tahtası vizyonunu geliştir, koordinatları ezberle ve hesaplama hızını artır. Ücretsiz interaktif satranç antrenman aracı." />
+  <!-- Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet" />
 
-  <!-- FACEBOOK / DISCORD (Open Graph) -->
+  <!-- Open Graph / Facebook / Discord -->
   <meta property="og:type" content="website" />
-  <!-- Kendi site adresinizi buraya yazın -->
+  <meta property="og:site_name" content="Chess Warmup" />
+  <meta property="og:locale" content="tr_TR" />
+  <meta property="og:locale:alternate" content="en_US" />
   <meta property="og:url" content="https://chesswarmup.netlify.app/" />
-  <meta property="og:title" content="Chess Warmup - Satranç Antrenmanı" />
+  <meta property="og:title" content="Chess Warmup — Satranç Antrenmanı ve Tahta Vizyonu" />
   <meta property="og:description"
-    content="Satranç tahtası vizyonunu geliştir, koordinatları ezberle ve hesaplama hızını artır. Hemen antrenmana başla!" />
-  <!-- Banner görselinin tam yolu -->
+    content="Satranç tahtası vizyonunu geliştir, koordinatları ezberle, tek hamlede mat çöz ve hesaplama hızını artır. Hemen ücretsiz antrenmana başla!" />
   <meta property="og:image" content="https://chesswarmup.netlify.app/banner.png" />
-  <meta property="og:image:alt" content="Chess Warmup Uygulama Önizlemesi" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Chess Warmup İnteraktif Satranç Antrenman Uygulaması" />
 
-  <!-- TWITTER (X) -->
-  <!-- 'summary_large_image' kart yapısı büyük görsel (banner) kullanır -->
+  <!-- Twitter (X) -->
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:url" content="https://chesswarmup.netlify.app/" />
-  <meta name="twitter:title" content="Chess Warmup - Satranç Antrenmanı" />
+  <meta name="twitter:title" content="Chess Warmup — Satranç Antrenmanı ve Tahta Vizyonu" />
   <meta name="twitter:description"
-    content="Satranç tahtası vizyonunu geliştir, koordinatları ezberle ve hesaplama hızını artır." />
+    content="Satranç tahtası vizyonunu geliştir, koordinatları ezberle, tek hamlede mat çöz ve hesaplama hızını artır." />
   <meta name="twitter:image" content="https://chesswarmup.netlify.app/banner.png" />
 
-</head>
-<!-- GOOGLE İÇİN YAPISAL VERİ (SCHEMA.ORG) -->
-<!-- Bu kısım sitenizin arama sonuçlarında bir "Uygulama" olarak görünmesini kolaylaştırır -->
-<script type="application/ld+json">
+  <!-- Structured Data (Schema.org) -->
+  <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "WebApplication",
-      "name": "Chess Warmup",
-      "url": "https://chesswarmup.netlify.app/",
-      "description": "Satranç tahtası vizyonunu geliştirmek ve hesaplama hızını artırmak için tasarlanmış interaktif web uygulaması.",
-      "applicationCategory": "GameApplication",
-      "operatingSystem": "Any",
-      "offers": {
-        "@type": "Offer",
-        "price": "0",
-        "priceCurrency": "USD"
-      },
-      "inLanguage": ["tr", "en"]
+      "@graph": [
+        {
+          "@type": "WebApplication",
+          "name": "Chess Warmup",
+          "url": "https://chesswarmup.netlify.app/",
+          "image": "https://chesswarmup.netlify.app/banner.png",
+          "description": "Satranç tahtası vizyonunu geliştirmek, koordinat hafızasını güçlendirmek, tek hamlede mat çözmek ve açılışları öğrenmek için tasarlanmış ücretsiz interaktif satranç antrenman uygulaması.",
+          "applicationCategory": "GameApplication",
+          "genre": ["Chess", "Educational", "Board Game"],
+          "operatingSystem": "Any",
+          "browserRequirements": "Requires JavaScript. Requires HTML5.",
+          "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+          },
+          "featureList": [
+            "Günlük Meydan Okuma (Daily Warmup Challenge)",
+            "Renk Hafızası (Color Memory)",
+            "Koordinat Bulucu (Coordinate Finder)",
+            "Taş Hareketi Antrenmanı (Piece Movement)",
+            "Hayalet Mod / Körleme Koordinat (Ghost Mode)",
+            "Tek Hamlede Mat Taktik Isınma (Mate in 1)",
+            "Atın Turu / En Kısa Yol (Knight Path Trainer)",
+            "Boştaki Taş / Tehdit Algılama (Hanging Piece Detection)",
+            "ELO Seviye Sistemi & Başarım Rozetleri",
+            "İnteraktif Açılış Gezgini (Opening Explorer)",
+            "Performans Isı Haritası (Performance Heatmap)"
+          ],
+          "author": {
+            "@type": "Person",
+            "name": "İbrahim Sezer",
+            "url": "https://ibrahimsezer.github.io"
+          },
+          "inLanguage": ["tr", "en"]
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Satranç tahtası koordinatlarını çalışmak neden önemlidir?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Koordinatları refleks olarak bilmek; satranç kitaplarını, açılış teorilerini ve oyun analizlerini çok daha hızlı okumanızı, ayrıca hamle hesaplarken zihinsel yükünüzü azaltmanızı sağlar."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Maç öncesi ne kadar süre satranç ısınması yapılmalı?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Dereceli maçlardan önce 3 ila 5 dakika boyunca koordinat bulucu, renk hafızası ve tek hamlede mat egzersizleri yapmak odaklanmayı artırır ve erken taktik hataları (blunder) azaltır."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Chess Warmup tamamen ücretsiz mi?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Evet, Chess Warmup tamamen ücretsizdir ve kayıt gerektirmez. İstatistikleriniz ve kişisel rekorlarınız tarayıcınızda güvenle saklanır."
+              }
+            }
+          ]
+        }
+      ]
     }
   </script>
+</head>
 
-<body>
+<body class="bg-[#070b0a] text-slate-100 antialiased">
   <div id="root"></div>
   <script type="module" src="/src/main.jsx"></script>
 </body>

@@ -3,7 +3,7 @@ import SplashScreen from './components/SplashScreen';
 
 function App() {
   return (
-    <div className="w-full h-screen">
+    <div className="w-full min-h-screen">
       <SplashScreen />
       <ChessWarmup />
     </div>

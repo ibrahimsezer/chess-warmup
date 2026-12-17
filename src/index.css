@@ -2,8 +2,56 @@
 @tailwind components;
 @tailwind utilities;
 
-/* İsterseniz genel arka plan rengini buraya sabitleyebilirsiniz */
-body {
-  background-color: #0f172a;
-  /* Slate-900 */
+@layer base {
+  html {
+    background-color: #070b0a;
+    color: #f1f5f9;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  }
+
+  body {
+    background-color: #070b0a;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+}
+
+/* Subtle ambient chessboard backdrop */
+.chess-bg-pattern {
+  background-image:
+    radial-gradient(circle at 20% 0%, rgba(0, 210, 168, 0.09) 0%, transparent 45%),
+    radial-gradient(circle at 85% 15%, rgba(16, 185, 129, 0.06) 0%, transparent 40%),
+    linear-gradient(45deg, rgba(255, 255, 255, 0.015) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(255, 255, 255, 0.015) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, rgba(255, 255, 255, 0.015) 75%),
+    linear-gradient(-45deg, transparent 75%, rgba(255, 255, 255, 0.015) 75%);
+  background-size: 100% 100%, 100% 100%, 64px 64px, 64px 64px, 64px 64px, 64px 64px;
+  background-position: 0 0, 0 0, 0 0, 0 32px, 32px -32px, -32px 0;
+}
+
+/* Glass card utility */
+.glass-panel {
+  background: linear-gradient(145deg, rgba(17, 26, 23, 0.82), rgba(10, 15, 13, 0.9));
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(16px);
+}
+
+/* Custom thin scrollbar */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 9999px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(0, 210, 168, 0.28);
+  border-radius: 9999px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 210, 168, 0.55);
 }

@@ -1,15 +1,7 @@
+import React from 'react';
 import { FILES, getSquareColor } from '../utils/chessLogic';
-import { Castle, ChessKnight, ChessBishop, ChessKing, Crown, ChessPawn } from 'lucide-react';
-
-// Mapping piece types to Icons
-const PIECE_ICONS = {
-    'R': Castle,
-    'N': ChessKnight,
-    'B': ChessBishop,
-    'K': ChessKing,
-    'Q': Crown, // Using Crown for Queen as Lucide typically doesn't have ChessQueen, or use Crown as fallback
-    'P': ChessPawn
-};
+import { BOARD_THEMES } from '../utils/boardThemes';
+import ChessPieceSvg from './ChessPieceSvg';
 
 export default function ChessBoard({
     mode,
@@ -20,129 +12,176 @@ export default function ChessBoard({
     isHeatmapMode = false,
     heatmapData = null,
     isResponsive = false,
-    pieces = {} // Format: { "a1": { type: 'R', color: 'white' } }
+    pieces = {},
+    boardTheme = 'aqua',
+    selectedSquare = null,
+    legalTargets = [],
+    highlightSquares = [],
+    targetRingSquare = null,
 }) {
     const renderRanks = orientation === 'white' ? [8, 7, 6, 5, 4, 3, 2, 1] : [1, 2, 3, 4, 5, 6, 7, 8];
     const renderFiles = orientation === 'white' ? FILES : [...FILES].reverse();
+    const theme = BOARD_THEMES[boardTheme] || BOARD_THEMES.aqua;
 
     return (
-        <div className={`grid grid-cols-8 border-4 border-slate-700 bg-slate-800 select-none shadow-2xl relative ${isHeatmapMode ? 'w-full max-w-[300px]' : ''}`}>
-            {renderRanks.map((rank) => (
+        <div
+            style={{ borderColor: isHeatmapMode ? 'rgba(255,255,255,0.12)' : theme.border }}
+            className={`grid grid-cols-8 border-[4px] rounded-xl overflow-hidden select-none shadow-[0_20px_50px_rgba(0,0,0,0.6)] relative ${
+                isHeatmapMode ? 'w-full max-w-[288px]' : isResponsive ? 'w-full' : ''
+            }`}
+        >
+            {renderRanks.map((rank) =>
                 renderFiles.map((file, colIndex) => {
                     const originalFileIdx = FILES.indexOf(file);
                     const squareId = `${file}${rank}`;
-                    const isBlack = getSquareColor(originalFileIdx, rank) === 'black';
-
-                    // --- STYLE LOGIC ---
-                    let cellClass = isBlack ? 'bg-slate-600' : 'bg-slate-300';
-                    let content = null;
-                    let heatmapBorderClass = '';
-
-                    // Check for piece
+                    const isDark = getSquareColor(originalFileIdx, rank) === 'black';
                     const piece = pieces[squareId];
 
-                    if (!isHeatmapMode) {
-                        // Game Mode
-                        const isTarget = currentSquare && currentSquare.fileIdx === originalFileIdx && currentSquare.rank === rank;
+                    const isTarget =
+                        !isHeatmapMode &&
+                        currentSquare &&
+                        currentSquare.fileIdx === originalFileIdx &&
+                        currentSquare.rank === rank;
 
-                        // Default feedback styling
-                        if (feedback === 'wrong' && isTarget) cellClass = 'bg-red-500 animate-pulse';
-                        if (feedback === 'correct' && isTarget) cellClass = 'bg-emerald-500 shadow-[0_0_15px_rgba(16,185,129,0.5)] z-10';
+                    const isSelected = !isHeatmapMode && selectedSquare === squareId;
+                    const isLegalTarget = !isHeatmapMode && legalTargets.includes(squareId);
+                    const isHighlighted = !isHeatmapMode && highlightSquares.includes(squareId);
+                    const isTargetRing = !isHeatmapMode && targetRingSquare === squareId;
 
-                        // Piece Rendering
-                        if (piece) {
-                            const PieceIcon = PIECE_ICONS[piece.type];
-                            // Style for piece: White piece usually has white fill/stroke, but on slate background distinctness is key.
-                            // We use text-white/black but add drop shadow.
-                            // Actually white pieces on light squares (slate-300) need contrast.
-                            // Black pieces on dark squares (slate-600) need contrast.
+                    let squareStyle = {
+                        backgroundColor: isDark ? theme.dark : theme.light,
+                    };
 
-                            // Let's make "White" pieces very bright white with stroke, "Black" pieces dark slate/black.
-                            const pieceColorClass = piece.color === 'white'
-                                ? 'text-white drop-shadow-[0_2px_2px_rgba(0,0,0,0.5)] fill-white/20'
-                                : 'text-slate-900 drop-shadow-[0_1px_1px_rgba(255,255,255,0.2)] fill-slate-900/50';
+                    let overlay = null;
+                    let tooltip = undefined;
 
-                            if (PieceIcon) {
-                                content = (
-                                    <div className={`absolute inset-0 flex items-center justify-center pointer-events-none z-10 ${pieceColorClass}`}>
-                                        <PieceIcon className="w-4/5 h-4/5" strokeWidth={1.5} />
-                                    </div>
-                                );
-                            }
-                        }
-
-                    } else {
-                        // Heatmap Mode
+                    if (isHeatmapMode) {
                         const data = heatmapData ? heatmapData[squareId] : { correct: 0, wrong: 0 };
                         const total = data.correct + data.wrong;
-                        heatmapBorderClass = 'border-[0.5px] border-slate-900/20';
+                        squareStyle = {
+                            backgroundColor: isDark ? '#15201d' : '#1d2b27',
+                        };
 
                         if (total > 0) {
-                            const successRate = data.correct / total;
-                            if (successRate > 0.5) {
-                                const intensity = Math.min(0.9, 0.3 + (data.correct * 0.15));
-                                cellClass = `bg-emerald-500`;
-                                content = <div style={{ opacity: intensity }} className="absolute inset-0 bg-emerald-500"></div>;
-                            } else if (successRate < 0.5) {
-                                const intensity = Math.min(0.9, 0.3 + (data.wrong * 0.15));
-                                cellClass = `bg-red-500`;
-                                content = <div style={{ opacity: intensity }} className="absolute inset-0 bg-red-600"></div>;
+                            const rate = Math.round((data.correct / total) * 100);
+                            tooltip = `${squareId}: ${data.correct}✔ / ${data.wrong}✘ (${rate}%)`;
+                            if (rate > 55) {
+                                const alpha = Math.min(0.92, 0.35 + data.correct * 0.14);
+                                overlay = (
+                                    <div
+                                        style={{ opacity: alpha }}
+                                        className="absolute inset-0 bg-emerald-400"
+                                    />
+                                );
+                            } else if (rate < 45) {
+                                const alpha = Math.min(0.92, 0.35 + data.wrong * 0.14);
+                                overlay = (
+                                    <div
+                                        style={{ opacity: alpha }}
+                                        className="absolute inset-0 bg-rose-500"
+                                    />
+                                );
                             } else {
-                                cellClass = 'bg-amber-400';
-                                content = <div className="absolute inset-0 bg-amber-400 opacity-40"></div>;
+                                overlay = <div className="absolute inset-0 bg-amber-400/60" />;
                             }
                         } else {
-                            cellClass = isBlack ? 'bg-slate-700' : 'bg-slate-600';
+                            tooltip = `${squareId}: —`;
+                        }
+                    } else {
+                        if (isHighlighted) {
+                            overlay = <div className="absolute inset-0 bg-amber-400/35 pointer-events-none" />;
+                        }
+                        if (isSelected) {
+                            overlay = <div className="absolute inset-0 bg-aqua/45 ring-2 ring-inset ring-aqua pointer-events-none" />;
+                        }
+                        if (feedback === 'wrong' && isTarget) {
+                            squareStyle = { backgroundColor: '#ef4444' };
+                        }
+                        if (feedback === 'correct' && isTarget) {
+                            squareStyle = { backgroundColor: '#10b981' };
                         }
                     }
 
-                    // --- LABEL VISIBILITY & STYLING (UPDATED) ---
                     const isBlindMode = mode === 'blind_coordinate';
-                    const isRankLabelVisible = !isHeatmapMode && (!isBlindMode || (isBlindMode && feedback === 'correct' && rank === currentSquare?.rank));
-                    const isFileLabelVisible = !isHeatmapMode && (!isBlindMode || (isBlindMode && feedback === 'correct' && file === currentSquare?.file));
+                    const isRankLabelVisible =
+                        !isHeatmapMode &&
+                        (!isBlindMode || (isBlindMode && feedback === 'correct' && rank === currentSquare?.rank));
+                    const isFileLabelVisible =
+                        !isHeatmapMode &&
+                        (!isBlindMode || (isBlindMode && feedback === 'correct' && file === currentSquare?.file));
 
-                    // Contrast Settings
-                    const textContrastClass = isBlack
-                        ? 'text-amber-300 drop-shadow-[0_1px_1px_rgba(0,0,0,0.8)]'
-                        : 'text-amber-700 font-extrabold drop-shadow-[0_1px_0px_rgba(255,255,255,0.5)]';
-
-                    // UPDATED: Increased font sizes (text-xs sm:text-sm md:text-base)
-                    const baseLabelClass = "absolute font-bold transition-all duration-300 pointer-events-none";
-
-                    const rankLabelClass = isBlindMode && isRankLabelVisible
-                        ? `${textContrastClass} scale-150 z-20 top-1 left-1 text-sm md:text-base`
-                        : `${baseLabelClass} top-0.5 left-1 text-xs sm:text-sm md:text-base ${isBlack ? 'text-slate-400' : 'text-slate-600'}`;
-
-                    const fileLabelClass = isBlindMode && isFileLabelVisible
-                        ? `${textContrastClass} scale-150 z-20 bottom-1 right-1 text-sm md:text-base`
-                        : `${baseLabelClass} bottom-0 right-1 text-xs sm:text-sm md:text-base ${isBlack ? 'text-slate-400' : 'text-slate-600'}`;
+                    const labelColor = isDark ? theme.labelDark : theme.labelLight;
 
                     return (
                         <div
-                            key={`${file}${rank}`}
-                            onClick={() => !isHeatmapMode && onSquareClick(originalFileIdx, rank)}
-                            className={`flex items-center justify-center relative ${isHeatmapMode ? 'w-6 h-6 md:w-8 md:h-8 text-[8px]' : (isResponsive ? 'w-full aspect-square cursor-default' : 'w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 cursor-pointer hover:opacity-90')} transition-colors ${!isHeatmapMode && cellClass} ${heatmapBorderClass} ${isHeatmapMode && cellClass}`}
+                            key={squareId}
+                            title={tooltip}
+                            style={squareStyle}
+                            onClick={() => !isHeatmapMode && onSquareClick && onSquareClick(originalFileIdx, rank, squareId)}
+                            className={`flex items-center justify-center relative transition-colors duration-150 ${
+                                isHeatmapMode
+                                    ? 'aspect-square border-[0.5px] border-black/30 hover:ring-1 hover:ring-aqua hover:z-10'
+                                    : isResponsive
+                                    ? 'w-full aspect-square cursor-default'
+                                    : 'w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 cursor-pointer hover:brightness-110'
+                            } ${feedback === 'wrong' && isTarget ? 'animate-pulse' : ''}`}
                         >
-                            {/* Render Piece or Heatmap Content */}
-                            {content}
-                            {/* Note: In heatmap mode 'content' is the overlay. In game mode 'content' is the piece. */}
-                            {/* Wait, if I use content variable for piece, I overwrite heatmap content logic? No, separated by if/else. */}
-                            {/* Double check: In heatmap mode, content is <div overlay>. In game mode, content is Piece. Correct. */}
+                            {overlay}
 
+                            {/* Target Bullseye Ring (for Knight Path) */}
+                            {isTargetRing && (
+                                <div className="absolute inset-1 rounded-full border-[3px] border-amber-400 bg-amber-400/20 animate-pulse pointer-events-none z-10 flex items-center justify-center">
+                                    <div className="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_10px_rgba(251,191,36,0.9)]" />
+                                </div>
+                            )}
+
+                            {/* Legal Move Indicator (for Mate in 1 & Knight Path) */}
+                            {isLegalTarget && !piece && (
+                                <div className="w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-black/30 ring-2 ring-aqua/60 pointer-events-none z-10" />
+                            )}
+                            {isLegalTarget && piece && (
+                                <div className="absolute inset-1 rounded-full border-[3px] border-aqua/80 pointer-events-none z-10" />
+                            )}
+
+                            {/* Piece SVG */}
+                            {!isHeatmapMode && piece && (
+                                <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-10 drop-shadow-[0_2px_3px_rgba(0,0,0,0.45)]">
+                                    <ChessPieceSvg type={piece.type} color={piece.color} className="w-[84%] h-[84%]" />
+                                </div>
+                            )}
+
+                            {/* Rank Label (1-8) */}
                             {!isHeatmapMode && colIndex === 0 && (
-                                <span className={`${rankLabelClass} ${!isRankLabelVisible && 'opacity-0'}`}>
+                                <span
+                                    style={{ color: isBlindMode && isRankLabelVisible ? '#fbbf24' : labelColor }}
+                                    className={`absolute font-mono font-bold pointer-events-none transition-all duration-300 ${
+                                        isBlindMode && isRankLabelVisible
+                                            ? 'top-1 left-1 text-sm md:text-base scale-125 z-20 drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]'
+                                            : 'top-0.5 left-1 text-[10px] sm:text-xs opacity-85'
+                                    } ${!isRankLabelVisible ? 'opacity-0' : ''}`}
+                                >
                                     {rank}
                                 </span>
                             )}
-                            {!isHeatmapMode && ((orientation === 'white' && rank === 1) || (orientation === 'black' && rank === 8)) && (
-                                <span className={`${fileLabelClass} ${!isFileLabelVisible && 'opacity-0'}`}>
-                                    {file}
-                                </span>
-                            )}
+
+                            {/* File Label (a-h) */}
+                            {!isHeatmapMode &&
+                                ((orientation === 'white' && rank === 1) || (orientation === 'black' && rank === 8)) && (
+                                    <span
+                                        style={{ color: isBlindMode && isFileLabelVisible ? '#fbbf24' : labelColor }}
+                                        className={`absolute font-mono font-bold pointer-events-none transition-all duration-300 ${
+                                            isBlindMode && isFileLabelVisible
+                                                ? 'bottom-1 right-1 text-sm md:text-base scale-125 z-20 drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]'
+                                                : 'bottom-0.5 right-1 text-[10px] sm:text-xs opacity-85'
+                                        } ${!isFileLabelVisible ? 'opacity-0' : ''}`}
+                                    >
+                                        {file}
+                                    </span>
+                                )}
                         </div>
                     );
                 })
-            ))}
+            )}
         </div>
     );
 }

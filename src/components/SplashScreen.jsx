@@ -1,47 +1,54 @@
 import React, { useEffect, useState } from 'react';
 
 const SplashScreen = () => {
+    const [show, setShow] = useState(() => {
+        if (typeof window === 'undefined') return false;
+        return !sessionStorage.getItem('cw_splash_seen');
+    });
     const [animate, setAnimate] = useState(false);
-    const [show, setShow] = useState(true);
 
     useEffect(() => {
-        // Start animation after 1.5 seconds
-        const timer = setTimeout(() => {
+        if (!show) return;
+        sessionStorage.setItem('cw_splash_seen', '1');
+
+        const startTimer = setTimeout(() => {
             setAnimate(true);
+        }, 450);
 
-            // Remove component after animation completes (1s duration matches transition)
-            setTimeout(() => {
-                setShow(false);
-            }, 1000);
-        }, 1500);
+        const endTimer = setTimeout(() => {
+            setShow(false);
+        }, 1000);
 
-        return () => clearTimeout(timer);
-    }, []);
+        return () => {
+            clearTimeout(startTimer);
+            clearTimeout(endTimer);
+        };
+    }, [show]);
 
     if (!show) return null;
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center">
-            {/* Left Panel */}
+        <div
+            onClick={() => setShow(false)}
+            className="fixed inset-0 z-50 flex items-center justify-center cursor-pointer"
+            aria-hidden="true"
+        >
             <div
-                className={`absolute left-0 top-0 w-1/2 h-full bg-surface transition-transform duration-1000 ease-in-out ${animate ? '-translate-x-full' : 'translate-x-0'
-                    }`}
-            >
-                <div className="absolute right-0 top-1/2 -translate-y-1/2 flex justify-end pr-2 w-full">
-                    {/* Optional: We could put half the text here if we wanted a true split text effect, 
-               but for now we'll keep it simple with fading text */}
-                </div>
-            </div>
-
-            {/* Right Panel */}
+                className={`absolute left-0 top-0 w-1/2 h-full bg-[#070b0a] transition-transform duration-500 ease-in-out ${
+                    animate ? '-translate-x-full' : 'translate-x-0'
+                }`}
+            />
             <div
-                className={`absolute right-0 top-0 w-1/2 h-full bg-surface transition-transform duration-1000 ease-in-out ${animate ? 'translate-x-full' : 'translate-x-0'
-                    }`}
+                className={`absolute right-0 top-0 w-1/2 h-full bg-[#070b0a] transition-transform duration-500 ease-in-out ${
+                    animate ? 'translate-x-full' : 'translate-x-0'
+                }`}
             />
 
-            {/* Content */}
-            <div className={`relative z-10 flex gap-3 text-5xl md:text-7xl font-black tracking-wider transition-all duration-500 transform ${animate ? 'opacity-0 scale-110' : 'opacity-100 scale-100'
-                }`}>
+            <div
+                className={`relative z-10 flex items-center gap-2 text-4xl sm:text-6xl font-black tracking-tight transition-all duration-400 transform ${
+                    animate ? 'opacity-0 scale-105' : 'opacity-100 scale-100'
+                }`}
+            >
                 <span className="text-white">CHESS</span>
                 <span className="text-aqua">WARMUP</span>
             </div>
